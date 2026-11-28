@@ -1,6 +1,6 @@
-// The two-tiered block world: a warm ground crust hanging over the void, and an upside-down sky
-// island floating above it. Generation from a seed, cell reads and writes, digging and placing,
-// the rare sky gems, flip gates, and loose blocks that fall toward whichever way gravity points.
+// The world itself: a warm ground crust hanging over the void, and an upside-down island above it
+// whose underside is a second walkable floor. Builds from a seed, reads and writes cells, digs and
+// places, tracks the ten gems and two flip gates, and settles loose blocks toward gravity.
 
 import {
   AETHER,
@@ -47,18 +47,18 @@ export function createWorld(random) {
   const solid = (x, y) => BLOCKS[get(x, y)].solid;
   const climbable = (x, y) => BLOCKS[get(x, y)].climb;
 
-  /** A smooth ridge across the columns, from summed sines seeded by the world's random. */
+  /** A gentle two-sine ridge over the columns, offset by the world seed. */
   function ridge(amplitude, frequency) {
-    const phase = random() * Math.PI * 2;
-    const phase2 = random() * Math.PI * 2;
+    const p1 = random() * Math.PI * 2;
+    const p2 = random() * Math.PI * 2;
     const out = new Float32Array(w);
     for (let x = 0; x < w; x += 1) {
-      out[x] = amplitude * (0.62 * Math.sin(x * frequency + phase) + 0.38 * Math.sin(x * frequency * 2.3 + phase2));
+      out[x] = amplitude * (0.62 * Math.sin(x * frequency + p1) + 0.38 * Math.sin(x * frequency * 2.3 + p2));
     }
     return out;
   }
 
-  /** Blob of block `id` centred on a cell: half-width rx, half-height ry. */
+  /** Paint an ellipse of block `id`, optionally only over cells whose id is in `only`. */
   function blob(cx, cy, rx, ry, id, only) {
     for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy += 1) {
       for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx += 1) {
@@ -72,7 +72,7 @@ export function createWorld(random) {
     }
   }
 
-  /** The topmost solid cell of column x, or -1 for a column of open sky. */
+  /** The first solid row from the top of a column, or -1 for open sky. */
   function topAt(x) {
     for (let y = 0; y < h; y += 1) if (solid(x, y)) return y;
     return -1;
@@ -84,7 +84,7 @@ export function createWorld(random) {
     state.gates.length = 0;
     state.fellClock = 0;
 
-    // ---- the ground crust ----
+    // ---- ground crust ----
     const groundWave = ridge(2.4, 0.09);
     const underWave = ridge(1.8, 0.17);
     const left = WORLD.margin;
@@ -107,7 +107,7 @@ export function createWorld(random) {
       }
     }
 
-    // ---- caves, grit pockets and magma buried in the crust ----
+    // ---- caves, grit pockets, and magma pools deep in the crust ----
     for (let cave = 0; cave < 6; cave += 1) {
       const cx = left + 8 + (random() * (right - left - 16));
       const cy = WORLD.surface + 6 + random() * 5;
@@ -125,7 +125,7 @@ export function createWorld(random) {
       blob(cx, cy - 1.8, 2.2, 0.8, AIR, [BASALT]);
     }
 
-    // ---- six deep ember gems, spread across the crust and buried in basalt ----
+    // ---- six deep ember gems, spread across the crust and buried in rock ----
     for (let gem = 0; gem < GEMS_DEEP; gem += 1) {
       const span = (right - left - 16) / GEMS_DEEP;
       const x = Math.round(left + 8 + span * (gem + 0.5) + (random() - 0.5) * 5);
@@ -159,7 +159,7 @@ export function createWorld(random) {
       }
     }
 
-    // ---- four rare aether gems just inside the island's underside ----
+    // ---- four rare aether gems inside the island's underside ----
     for (let gem = 0; gem < GEMS_SKY; gem += 1) {
       const span = (skyRight - skyLeft - 16) / GEMS_SKY;
       const x = Math.round(skyLeft + 8 + span * (gem + 0.5) + (random() - 0.5) * 4);
@@ -178,7 +178,7 @@ export function createWorld(random) {
     }
   }
 
-  /** Dig the cell; returns the block that was there, or AIR when nothing can be dug. */
+  /** Remove a cell and return what dropped (turf gives loam); AIR means nothing was dug. */
   function dig(x, y) {
     const id = get(x, y);
     if (!inside(x, y) || id === AIR || id === BEDROCK || id === MAGMA || id === GATE) return AIR;
@@ -186,14 +186,14 @@ export function createWorld(random) {
     return id === TURF ? LOAM : id;
   }
 
-  /** Place block `id` in an empty cell; false when the cell is taken. */
+  /** Put block `id` into an empty cell; false if the cell is not free. */
   function place(x, y, id) {
     if (!inside(x, y) || get(x, y) !== AIR) return false;
     set(x, y, id);
     return true;
   }
 
-  /** Whether any cell of the body box holds a ladder. */
+  /** Whether any cell of the given box holds a ladder. */
   function climbsAt(x, y, bw, bh) {
     const x0 = Math.floor(x);
     const x1 = Math.floor(x + bw - 1e-4);
@@ -204,8 +204,8 @@ export function createWorld(random) {
   }
 
   /**
-   * The twist made mechanical: loose blocks drop one tile toward gravity when nothing solid holds
-   * them up. Call it often; it moves at most one tile per FALL_EVERY seconds.
+   * Loose blocks drop one cell toward gravity when the cell in front of them is empty. Called
+   * every frame but moves at most once per `fallEvery` seconds; returns how many fell.
    */
   function settle(dt, gravity, fallEvery) {
     state.fellClock += dt;

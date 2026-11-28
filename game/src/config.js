@@ -1,30 +1,29 @@
-// Every tuning number of Fallsky Quarry in one place: the two-tiered world, its block kinds,
-// the runner's body, the gravity flip, and the palette the renderer paints from.
-// Tiles are the unit of length; seconds are the unit of time.
+// Fallsky Quarry's tuning table. Lengths are in tiles, times in seconds. Everything the world,
+// the runner, the renderer and the HUD need to agree on lives in this one file.
 
-/** The fixed simulation step, in seconds. */
+/** Fixed simulation step, in seconds. */
 export const STEP = 1 / 60;
-/** The drawing surface, in pixels; the canvas is scaled to the window. */
+/** The internal drawing resolution; the canvas is scaled into the window. */
 export const VIEW = { width: 1280, height: 720 };
-/** One tile on screen, in pixels. */
+/** Pixels per tile. */
 export const TILE = 24;
 
-/** The world, in tiles. The ground crust hangs at `surface`, the sky island at `sky`. */
+/** The two-tier world: a ground crust low down, an upside-down sky island high up. */
 export const WORLD = { width: 104, height: 60, surface: 45, skyBottom: 30, skyTop: 9, margin: 4 };
 
-/** How many gems each tier hides. The sky's are rarer and worth more. */
+/** Six ember gems in the crust, four rarer aether gems in the sky island. */
 export const GEMS_DEEP = 6;
 export const GEMS_SKY = 4;
 export const GEMS_TOTAL = GEMS_DEEP + GEMS_SKY;
 
-/** Lives in a run, and the quiet moment after a respawn. */
+/** A run has three lives and a short shield after a respawn. */
 export const LIVES = 3;
 export const INVULN = 1.5;
 
-/** The gravity flip is a resource: charges come back, but slowly. */
+/** Gravity flips are a resource: start with three, hold up to four, one returns every 6.5 s. */
 export const FLIP = { charges: 3, max: 4, regen: 6.5, cooldown: 0.35 };
 
-/** Loose blocks fall toward gravity this often. */
+/** Loose blocks fall one tile toward gravity this often. */
 export const FALL_EVERY = 0.14;
 
 export const AIR = 0;
@@ -43,8 +42,8 @@ export const SKYSTONE = 12;
 export const GLOWMOSS = 13;
 
 /**
- * Each block kind: its name, its base colour, whether it is solid, whether it drops toward gravity
- * when unsupported, whether it burns on touch, whether it can be climbed, and how it glows.
+ * One entry per block kind: display name, colours, solidity, whether it falls when unsupported,
+ * whether it burns, whether it can be climbed, and how strongly it glows.
  */
 export const BLOCKS = [
   { name: 'Air', color: null, solid: false, loose: false, hazard: false, climb: false, glow: 0 },
@@ -63,13 +62,14 @@ export const BLOCKS = [
   { name: 'Glowmoss', color: '#79bdab', shade: '#4d8579', solid: true, loose: false, hazard: false, climb: false, glow: 0.5 },
 ];
 
-/** The blocks the player can place, in hotbar order (keys 1 to 4). */
+/** Buildable blocks in hotbar order, and how many of each a run starts with. */
 export const HOTBAR = [LOAM, BASALT, GRIT, LADDER];
 export const START_CARRIED = { [LOAM]: 14, [BASALT]: 10, [GRIT]: 6, [LADDER]: 12 };
 
+/** The runner's box and movement numbers. */
 export const PLAYER = { width: 0.72, height: 1.66, speed: 6.4, jump: 11.4, gravity: 30, maxFall: 27, reach: 5, climb: 4.6 };
 
-/** Where the renderer finds its colours: a dusk sky split from a warm deep. */
+/** Shared palette for the night sky, HUD panels and accents. */
 export const THEME = {
   skyTop: '#0b1030',
   skyMid: '#203a63',

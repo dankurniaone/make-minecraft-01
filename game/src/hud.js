@@ -1,6 +1,5 @@
-// The screen furniture: the gem and score strip, the gravity panel with its flip charges and a
-// warning when there is nothing overhead, the lives, the hotbar, toasts, and the title, pause, win
-// and lost cards. Everything here is drawn over the live world.
+// HUD and cards: gem/score strip, gravity panel with flip charges and a no-ceiling warning, lives,
+// hotbar, toasts, and the title, pause, win and lost screens.
 
 import {
   BLOCKS,
@@ -12,10 +11,8 @@ import {
   LIVES,
   PLAYER,
   THEME,
-  TILE,
   VIEW,
 } from './config.js';
-import { MODE_LOST, MODE_PAUSED, MODE_TITLE, MODE_WON } from './game.js';
 
 export function formatTime(seconds) {
   const s = Math.floor(seconds);
@@ -57,7 +54,7 @@ function diamond(g, x, y, r, color) {
   g.fill();
 }
 
-/** A chunky up or down arrow, so the gravity state reads at a glance. */
+/** The chunky gravity arrow: up for flipped gravity, down otherwise. */
 function gravityArrow(g, x, y, size, up, color) {
   g.save();
   g.translate(x, y);
@@ -76,7 +73,7 @@ function gravityArrow(g, x, y, size, up, color) {
   g.restore();
 }
 
-/** Is there any solid block above the runner's head before the top of the world? */
+/** Any solid block above the runner's head, before the top of the world? */
 function ceilingAbove(game) {
   const b = game.player.body;
   const cx = Math.floor(b.x + PLAYER.width / 2);
@@ -93,7 +90,6 @@ export function drawHud(g, game) {
   label(g, `GEMS ${run.gemsDeep + run.gemsSky}`, 40, 70, 22, '#ffffff');
   label(g, `/ ${GEMS_DEEP + GEMS_SKY}`, 132, 70, 14, '#93a2bd', 'left', 'normal');
   label(g, `SCORE ${formatScore(run.score)}`, 190, 70, 14, '#e7c98d');
-  // Two-tier gem bars.
   const barW = 92;
   g.fillStyle = 'rgba(255,255,255,0.1)';
   g.fillRect(40, 84, barW, 8);
@@ -114,7 +110,7 @@ export function drawHud(g, game) {
   gravityArrow(g, VIEW.width - 42, 56, 40, up, up ? THEME.accent : THEME.gold);
   label(g, up ? 'sky island' : 'quarry floor', VIEW.width - 298, 88, 11, '#93a2bd', 'left', 'normal');
 
-  // Flip charges: filled pips plus the next charge filling up.
+  // Flip charges as pips, plus a ring filling toward the next one.
   label(g, 'FLIP', VIEW.width - 298, 112, 11, '#93a2bd');
   for (let i = 0; i < FLIP.max; i += 1) {
     const x = VIEW.width - 258 + i * 26;
@@ -139,7 +135,7 @@ export function drawHud(g, game) {
   }
   label(g, 'F / SHIFT', VIEW.width - 42, 112, 10, '#6f7f9c', 'right', 'normal');
 
-  // The risk of a blind flip, spelled out before it kills you.
+  // Warn before a blind flip sends the runner into the void.
   if (up && !ceilingAbove(game) && run.mode === 'play') {
     const blink = 0.55 + 0.45 * Math.sin(performance.now() / 120);
     g.globalAlpha = blink;
@@ -152,9 +148,7 @@ export function drawHud(g, game) {
   for (let i = 0; i < LIVES; i += 1) {
     diamond(g, 40 + i * 26, VIEW.height - 66, 9, i < run.lives ? '#ff8a6a' : 'rgba(255,255,255,0.16)');
   }
-  if (run.invuln > 0) {
-    label(g, 'INVULNERABLE', 24, VIEW.height - 30, 11, THEME.accent);
-  }
+  if (run.invuln > 0) label(g, 'INVULNERABLE', 24, VIEW.height - 30, 11, THEME.accent);
 
   // Hotbar.
   const slotW = 62;
@@ -189,7 +183,7 @@ export function drawHud(g, game) {
     label(g, String(i + 1), x + 8, startY + 16, 10, '#93a2bd', 'left', 'normal');
   });
 
-  // Toast, on its own dark pill so it stays legible over bright rock and ladders.
+  // Toast on its own dark pill so it reads over bright rock.
   if (run.message && run.messageTimer > 0) {
     g.globalAlpha = Math.min(1, run.messageTimer * 2);
     g.font = `bold 17px ${FONT}`;
@@ -218,7 +212,7 @@ const CONTROLS = [
 ];
 
 export function drawTitle(g, game, best) {
-  // A graded scrim, darkest on the left where the title sits, so the staged world stays visible.
+  // Left-heavy scrim so the title sits on darkness while the staged world shows through.
   const scrim = g.createLinearGradient(0, 0, VIEW.width, 0);
   scrim.addColorStop(0, 'rgba(5,8,18,0.93)');
   scrim.addColorStop(0.52, 'rgba(5,8,18,0.7)');

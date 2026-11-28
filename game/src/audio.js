@@ -1,6 +1,6 @@
-// Small synthesized sounds, no files and no library: a WebAudio oscillator per event. The context
-// is made on the first key or click, since browsers refuse audio before a gesture. Every call is
-// wrapped so a browser with no audio still plays the game silently.
+// Synthesized sound effects with WebAudio; no files and no library. The context is created on the
+// first key or click because browsers block audio before a gesture. Every play is guarded so a
+// browser without audio runs the game silently.
 
 export function createAudio() {
   let ctx = null;
@@ -103,7 +103,7 @@ export function createAudio() {
       try {
         sounds[name]?.();
       } catch {
-        // Audio is a garnish: a failure here must never stop the game.
+        // Sound is garnish: never let it stop the game.
       }
     },
     toggleMute() {

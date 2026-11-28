@@ -10,7 +10,7 @@ A two-tier block sandbox for [the make.fun make-minecraft-01 bounty](https://mak
 
 Fallsky Quarry has two worlds stacked in one sky. The warm ground crust is where a run begins; six **ember gems** are buried in its basalt. Above it hangs an upside-down island whose underside is a second floor, hiding four rarer **aether gems**.
 
-Press **F** (or **Shift**) to flip gravity and fall upward onto the island's underside. Each flip spends a flip charge: you carry three, and one recharges every 6.5 seconds (up to four). Violet **flip gates** sunk into the ground give a free flip when you walk through them. The HUD's gravity panel always shows which way you are falling, its arrow and the **FLIP pips** show how many charges remain, and a warning blinks when you flip with nothing overhead — that flip launches you into the void.
+Press **F** (or **Shift**) to flip gravity and fall upward onto the island's underside. Each flip spends a flip charge: you carry three, and one recharges every 6.5 seconds (up to four). Violet **flip gates** sunk into the ground give a free flip when you walk through them. The HUD's gravity panel always shows which way you are falling, its **FLIP pips** show how many charges remain, and a warning blinks when you flip with nothing overhead — that flip launches you into the void.
 
 Loose grit falls toward whichever way gravity points, so a flip can drop a ceiling on your head or shake ore loose. Walk off either edge of the world, or land in magma, and you lose one of three lives; the run restarts from the last ground you stood on. Strip all six deep gems and all four sky gems to win, with a score that adds a time bonus for a fast clean run.
 
@@ -45,7 +45,7 @@ That copies `game/` and `screenshots/` to `out/` and writes `out/dossier.json`.
 ## Screenshots
 
 - `screenshots/01-title.jpg` — title screen
-- `screenshots/02-digging.jpg` — digging on the ground tier
+- `screenshots/02-digging.jpg` — digging and building on the ground tier
 - `screenshots/03-gravity-flip.jpg` — flipped gravity on the island underside
 
 Reproduce them with the staged scenes: `?shot=start`, `?shot=play`, `?shot=flip` and `?shot=end`, each with `&seed=N`.

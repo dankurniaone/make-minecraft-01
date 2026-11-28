@@ -1,8 +1,8 @@
-// Boot and the one loop: input is read every frame, the game advances in fixed 1/60 s steps and the
-// renderer paints what is there. Title, play, paused, won and lost screens.
+// Boot and the loop. Input is read every frame, the simulation advances in fixed 1/60 s steps, and
+// the renderer paints. Handles title, play, pause, win and lost transitions.
 //
-// ?seed=N fixes the world. ?shot=start|play|flip|end (with &seed=N) stages that scene instead of
-// running the loop, paints it twice and sets window.__shotReady for a screenshot.
+// ?seed=N fixes the world. ?shot=start|play|flip|end (with &seed=N) stages a scene for a
+// screenshot instead of running the loop; it paints twice and sets window.__shotReady.
 
 import { BEST_KEY, STEP, VIEW } from './config.js';
 import { createRandom } from './random.js';
@@ -35,7 +35,7 @@ function saveBest(score) {
   try {
     window.localStorage.setItem(BEST_KEY, String(Math.floor(score)));
   } catch {
-    // Storage can be off: the best score then lasts this visit only.
+    // Storage can be off; the best then lasts this visit only.
   }
 }
 

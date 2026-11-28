@@ -1,21 +1,16 @@
-// The scenes behind ?shot=start|play|flip|end. Each one starts a fresh world from the seed and
-// poses the real game state — the same blocks, runner, HUD and camera the player sees — then lets
-// a few real steps run so the frame is honest. Screenshot names map to these in shots.json.
+// The scenes behind ?shot=start|play|flip|end. Each one rebuilds the seeded world and poses the
+// real game state (blocks, runner, HUD, camera), then runs a few genuine steps so the frame is an
+// honest render. shots.json maps screenshot files to these names.
 
 import { AIR, BASALT, GEMS_SKY, GRIT, LADDER, LOAM, PLAYER, STEP, TILE, VIEW } from './config.js';
 import { MODE_PLAY, MODE_TITLE, MODE_WON } from './game.js';
 
-/** Hold controls for `seconds` of real play. */
+/** Hold a set of controls for `seconds` of real simulation. */
 function play(game, seconds, controls = {}) {
   const full = { move: 0, up: false, down: false, jump: false, slot: -1, dig: false, place: false, flip: false, mouse: { x: 0, y: 0 }, ...controls };
   for (let t = 0; t < seconds; t += STEP) game.step(STEP, full);
 }
 
-function place(world, x, y, id) {
-  world.set(x, y, id);
-}
-
-/** Screen pixel in the middle of cell (cx, cy), for the aim cursor the renderer draws. */
 function aimAt(game, cx, cy) {
   return { x: (cx + 0.5) * TILE - game.camera.x, y: (cy + 0.5) * TILE - game.camera.y };
 }
@@ -38,8 +33,8 @@ function burst(game, x, y, color, count) {
 }
 
 /**
- * Set `game` to the named scene. Returns the best score the frame should show and the mouse point
- * the aim cursor should rest on.
+ * Put `game` into the named scene. Returns the best score the frame should show and the screen
+ * point where the aim cursor rests.
  */
 export function stageShot(name, game) {
   const { run, player, world } = game;
@@ -56,25 +51,26 @@ export function stageShot(name, game) {
   run.messageTimer = 0;
 
   if (name === 'play') {
-    // Digging on the ground tier: a fresh pit, carried blocks, an ember gem still buried below.
+    // Mining and building on the ground tier: an open cut, a ladder, carried blocks, and a deep
+    // ember gem still buried under the aim cursor. Two lives left shows what a mistake costs.
     const x = 44;
-    // An open quarry cut: four columns cleared to one flat floor, a ladder on the left wall.
     const left = x - 1;
     let floor = 0;
     for (let col = left; col <= left + 3; col += 1) floor = Math.max(floor, world.state.surface[col]);
     floor += 2;
     for (let col = left; col <= left + 3; col += 1) {
-      for (let y = world.state.surface[col]; y <= floor; y += 1) place(world, col, y, AIR);
+      for (let y = world.state.surface[col]; y <= floor; y += 1) world.set(col, y, AIR);
     }
-    for (let y = world.state.surface[left] - 1; y <= floor; y += 1) place(world, left, y, LADDER);
+    for (let y = world.state.surface[left] - 1; y <= floor; y += 1) world.set(left, y, LADDER);
     const target = { x: left + 4, y: floor };
-    place(world, target.x, target.y, LOAM);
+    world.set(target.x, target.y, LOAM);
     player.spawn(x);
     player.teleport(x + 0.5 - PLAYER.width / 2, floor + 1 - PLAYER.height - 0.01);
     player.body.onGround = true;
     run.time = 74;
     run.gemsDeep = 1;
     run.gemsSky = 0;
+    run.lives = 2;
     run.dug = 27;
     run.placed = 4;
     run.carried[LOAM] = 9;
@@ -87,12 +83,12 @@ export function stageShot(name, game) {
     burst(game, target.x + 0.5, target.y + 0.5, '#a8894f', 14);
     game.follow(1, -2.2);
     run.score = game.liveScore();
-    run.message = 'LMB mines, RMB builds — carve down to the ember gems';
+    run.message = 'LMB mines, RMB builds — magma and the world edge cost a life';
     run.messageTimer = 6;
     Object.assign(mouse, aimAt(game, target.x, target.y));
     best = 1540;
   } else if (name === 'flip') {
-    // The twist at work: the runner stands on the island's underside, aether gems glowing overhead.
+    // The twist at work: the runner stands on the island's underside beside an aether gem.
     const x = 58;
     const bottom = world.state.skyBottom[x];
     player.hangUnder(x, bottom);
@@ -113,7 +109,6 @@ export function stageShot(name, game) {
       world.set(taken.x, taken.y, AIR);
     }
     play(game, 0.35, {});
-    // Settle exactly on the underside, whatever the previous steps did.
     player.hangUnder(x, bottom);
     player.body.onGround = true;
     player.body.vy = 0;

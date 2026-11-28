@@ -1,6 +1,6 @@
-// Painting: the dusk void behind everything, the two tiers of blocks, glowing gems and gates, the
-// runner with a helmet lamp, sparks, the aim cell, and then the HUD or an end card over the top.
-// All art is drawn from code; there are no image files.
+// All painting for Fallsky Quarry, drawn from code with no image files: the dusk sky and its
+// nebulae and aurora, both tiers of blocks with their textures, glowing gems and flip gates,
+// sparks, the aim cell, the runner with a helmet lamp, then the HUD or an end card.
 
 import {
   AIR,
@@ -23,7 +23,7 @@ import { drawEnd, drawHud, drawPaused, drawTitle } from './hud.js';
 
 const FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
-/** A cheap deterministic 0..1 from two integer coordinates, for block texture. */
+/** Deterministic 0..1 noise from integer cell coordinates, used for block speckle. */
 function hash2(x, y) {
   let h = x * 374761393 + y * 668265263;
   h = (h ^ (h >>> 13)) * 1274126177;
@@ -35,7 +35,7 @@ export function createRenderer(canvas) {
   canvas.height = VIEW.height;
   const g = canvas.getContext('2d');
 
-  // Stars are fixed to the camera with a slow parallax, so they never need regenerating.
+  // The star field is built once; parallax and twinkle happen at draw time.
   const stars = [];
   for (let i = 0; i < 190; i += 1) {
     const u = hash2(i * 7 + 3, i * 13 + 11);
@@ -54,7 +54,7 @@ export function createRenderer(canvas) {
     g.fillStyle = grad;
     g.fillRect(0, 0, VIEW.width, VIEW.height);
 
-    // Slow nebulae.
+    // Slow nebula clouds.
     const blobs = [
       { x: 0.22, y: 0.3, r: 380, c: up ? 'rgba(70,140,190,0.16)' : 'rgba(80,120,190,0.13)' },
       { x: 0.78, y: 0.2, r: 430, c: 'rgba(120,90,190,0.14)' },
@@ -70,7 +70,7 @@ export function createRenderer(canvas) {
       g.fillRect(0, 0, VIEW.width, VIEW.height);
     }
 
-    // Stars.
+    // Stars with a slow parallax and a twinkle.
     for (const s of stars) {
       const x = ((s.x - camera.x * s.p) % VIEW.width + VIEW.width) % VIEW.width;
       const y = ((s.y - camera.y * s.p * 0.6) % VIEW.height + VIEW.height) % VIEW.height;
@@ -81,7 +81,7 @@ export function createRenderer(canvas) {
     }
     g.globalAlpha = 1;
 
-    // Aurora ribbons that drift with time and lean with gravity.
+    // Two drifting aurora ribbons.
     g.save();
     g.globalCompositeOperation = 'lighter';
     for (let band = 0; band < 2; band += 1) {
@@ -103,7 +103,7 @@ export function createRenderer(canvas) {
     }
     g.restore();
 
-    // A faint horizontal haze where the two tiers meet.
+    // Haze marking the gap between the two tiers.
     const hazeY = 30 * TILE - camera.y;
     if (hazeY > -200 && hazeY < VIEW.height + 200) {
       const hz = g.createLinearGradient(0, hazeY - 160, 0, hazeY + 160);
@@ -115,16 +115,11 @@ export function createRenderer(canvas) {
     }
   }
 
-  function blockTexture(x, y, id) {
-    const b = BLOCKS[id];
-    const h = hash2(x, y);
-    return { b, h };
-  }
-
   function drawTile(x, y, id, world, t) {
+    const b = BLOCKS[id];
     const sx = Math.round(x * TILE);
     const sy = Math.round(y * TILE);
-    const { b, h } = blockTexture(x, y, id);
+    const h = hash2(x, y);
 
     if (id === LADDER) {
       g.strokeStyle = b.color;
@@ -176,7 +171,7 @@ export function createRenderer(canvas) {
       return;
     }
 
-    // Solid rock: base, small pebbles, and bright edges where it faces open air.
+    // Solid rock: flat fill, a couple of pebbles, and lit edges against open air.
     g.fillStyle = b.color;
     g.fillRect(sx, sy, TILE, TILE);
     g.fillStyle = h > 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.055)';
@@ -189,7 +184,7 @@ export function createRenderer(canvas) {
     const p2y = sy + 4 + Math.floor(hash2(x + 8, y + 1) * (TILE - 10));
     g.fillRect(p2x, p2y, 3, 3);
     g.fillStyle = 'rgba(255,255,255,0.05)';
-    g.fillRect(sx + p2x - sx + 1, sy + p2y - sy + 1, 2, 2);
+    g.fillRect(p2x + 1, p2y + 1, 2, 2);
 
     if (world.get(x, y - 1) === AIR) {
       g.fillStyle = id === TURF ? '#5a9a4e' : 'rgba(255,255,255,0.13)';
@@ -232,7 +227,7 @@ export function createRenderer(canvas) {
       }
     }
 
-    // Gem light bleeding over the neighbouring rock, drawn additively after the tiles.
+    // Gem light spills onto surrounding rock, added after the tiles.
     g.save();
     g.globalCompositeOperation = 'lighter';
     for (const gem of world.state.gems) {
@@ -240,18 +235,16 @@ export function createRenderer(canvas) {
       if (gem.x < x0 || gem.x > x1 || gem.y < y0 || gem.y > y1) continue;
       const px = (gem.x + 0.5) * TILE;
       const py = (gem.y + 0.5) * TILE;
-      const b = BLOCKS[gem.kind === 'deep' ? EMBER : AETHER];
       const pulse = 0.55 + 0.45 * Math.sin(t * 2.2 + gem.x);
       const rg = g.createRadialGradient(px, py, 2, px, py, TILE * 2.1);
       rg.addColorStop(0, gem.kind === 'deep' ? `rgba(255,160,60,${0.32 * pulse})` : `rgba(116,232,255,${0.34 * pulse})`);
       rg.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = rg;
       g.fillRect(px - TILE * 2.2, py - TILE * 2.2, TILE * 4.4, TILE * 4.4);
-      void b;
     }
     g.restore();
 
-    // Flip gates: a broken arch of violet light standing on the crust.
+    // Flip gates: a violet arch of light standing over the crust.
     for (const gate of world.state.gates) {
       if (gate.used) continue;
       const cx = (gate.x + 0.5) * TILE;
@@ -307,7 +300,7 @@ export function createRenderer(canvas) {
     const blink = game.run.invuln > 0 && Math.floor(t * 12) % 2 === 0;
     if (blink) g.globalAlpha = 0.35;
 
-    // Aura ring that reads the gravity state even at a distance.
+    // A rotating aura ring that shows gravity state from a distance.
     g.save();
     g.translate(cx, cy);
     g.rotate(t * 0.6);
@@ -324,8 +317,6 @@ export function createRenderer(canvas) {
     if (up) g.scale(1, -1);
     const face = b.facing >= 0 ? 1 : -1;
     const walk = Math.abs(b.vx) > 0.1 && b.onGround ? Math.sin(t * 14) : 0;
-
-    // Ladder-grip pose: arms reach toward the ladder.
     const climb = b.climbing;
 
     // Backpack.
@@ -340,7 +331,7 @@ export function createRenderer(canvas) {
     g.fillRect(-w * 0.34, h * 0.46 + walk * 2, w * 0.3, h * 0.07);
     g.fillRect(w * 0.04, h * 0.46 - walk * 2, w * 0.3, h * 0.07);
 
-    // Torso: a quilted jacket.
+    // Quilted jacket torso.
     g.fillStyle = '#d8732f';
     g.fillRect(-w / 2 + 1, -h * 0.16, w - 2, h * 0.34);
     g.fillStyle = '#b4561f';
@@ -348,7 +339,7 @@ export function createRenderer(canvas) {
     g.fillStyle = 'rgba(255,255,255,0.12)';
     g.fillRect(-w / 2 + 3, -h * 0.14, w - 6, 3);
 
-    // Arms; raised when climbing.
+    // Arms, raised while climbing.
     g.fillStyle = '#e8b48a';
     if (climb) {
       g.fillRect(-w / 2 - 2, -h * 0.36, 5, h * 0.22);
@@ -358,7 +349,7 @@ export function createRenderer(canvas) {
       g.fillRect(w / 2 - 3, -h * 0.1, 5, h * 0.2);
     }
 
-    // Head and helmet with a lamp.
+    // Head, helmet and its lamp.
     g.fillStyle = '#e8b48a';
     g.fillRect(-w * 0.34, -h * 0.48, w * 0.68, h * 0.28);
     g.fillStyle = '#3b4557';
@@ -374,7 +365,7 @@ export function createRenderer(canvas) {
     g.restore();
     g.globalAlpha = 1;
 
-    // The lamp's light, drawn additively so it reads in the dark.
+    // The lamp's glow, additive so it still reads in the dark.
     const lampX = cx + face * w * 0.32;
     const lampY = cy + (up ? h * 0.3 : -h * 0.34);
     g.save();
@@ -411,7 +402,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  /** Paint the whole frame for `game` in its mode, `best` the best score kept (0 for none). */
+  /** Paint one frame of `game`, with the pointer for the aim cell and the stored best score. */
   function draw(game, mouse, best) {
     const t = performance.now() / 1000;
     const { camera, run } = game;

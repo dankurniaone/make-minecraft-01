@@ -1,8 +1,8 @@
-// The collision and gravity maths: an axis-aligned box against the block grid, and the one place
-// that knows which way "down" is. Gravity is passed in as +1 (down) or -1 (up); every vertical
-// landing, head bump and pop-out is mirrored by that sign.
+// Collision against the block grid, written so that both gravity directions share one code path.
+// `gravity` is +1 when down is toward larger y and -1 when down is toward smaller y; landings and
+// head bumps are the same resolution mirrored by that sign.
 
-/** Whether a box overlaps any solid cell. */
+/** True if the axis-aligned box at (x, y) touches any solid cell. */
 export function boxBlocked(world, x, y, width, height) {
   const x0 = Math.floor(x);
   const x1 = Math.floor(x + width - 1e-4);
@@ -14,7 +14,7 @@ export function boxBlocked(world, x, y, width, height) {
   return false;
 }
 
-/** Move the box in x by `dx`, stopping against a wall. Returns true when it hit one. */
+/** Slide the body horizontally by dx; stops dead on a wall and reports the hit. */
 export function moveX(world, body, dx, width, height) {
   if (dx === 0) return false;
   const nx = body.x + dx;
@@ -27,9 +27,8 @@ export function moveX(world, body, dx, width, height) {
 }
 
 /**
- * Move the box in y with gravity-aware resolution: a tile-step toward gravity sets `grounded`,
- * a tile-step against gravity is a head bump, and either way the body is left just clear of the
- * block it touched. Returns the landing state.
+ * Move the body vertically by dy, resolving against the grid. A step toward gravity grounds the
+ * body; a step against gravity is a head bump. Either way the body ends clear of the block.
  */
 export function moveY(world, body, dy, gravity, width, height) {
   if (dy === 0) return { grounded: false, bumped: false };

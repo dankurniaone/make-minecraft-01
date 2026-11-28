@@ -8,12 +8,12 @@
     {
       "file": "screenshots/02-digging.jpg",
       "scene": "?shot=play&seed=20261128",
-      "caption": "Digging on the ground tier: an open quarry cut, ladder, aim cursor on a block, and ember gems glowing in the basalt."
+      "caption": "Digging and building on the ground tier: an open quarry cut, ladder, aim cursor on a block, ember gems and magma, the score strip and two lives left."
     },
     {
       "file": "screenshots/03-gravity-flip.jpg",
       "scene": "?shot=flip&seed=20261128",
-      "caption": "Gravity flipped: the runner stands on the island underside near an aether gem, with the HUD showing FALLING UP and the flip pips."
+      "caption": "Gravity flipped: the runner stands on the island underside beside an aether gem, with the HUD showing FALLING UP and the flip pips."
     }
   ]
 }

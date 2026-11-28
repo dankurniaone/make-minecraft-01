@@ -1,6 +1,6 @@
-// The runner: a small box that walks, jumps away from whichever surface is its floor, climbs
-// ladders both ways, and falls toward gravity. It reports what happened each step so the rules
-// can take a life, make a sound or land a gem.
+// The runner. A compact box that walks, jumps away from whatever surface is its floor, climbs
+// ladders either way, and always accelerates toward the current gravity. Each step reports hazards
+// and landings upward so the rules layer can react.
 
 import { MAGMA, PLAYER } from './config.js';
 import { boxBlocked, moveX, moveY } from './physics.js';
@@ -17,7 +17,7 @@ export function createPlayer(world) {
     ladderLock: 0,
   };
 
-  /** Stand on the ground tier's surface in column x, not on the sky island above it. */
+  /** Stand on the ground tier at column x (not on the island far above it). */
   function spawn(x) {
     const top = world.state.surface[Math.max(0, Math.min(world.width - 1, x))] || world.topAt(x);
     body.x = x + 0.5 - PLAYER.width / 2;
@@ -27,7 +27,7 @@ export function createPlayer(world) {
     body.onGround = false;
   }
 
-  /** Place the body so its head touches the underside of the cell row `row`. */
+  /** Pose the runner so its head touches the underside of cell row `row`. */
   function hangUnder(x, row) {
     body.x = x + 0.5 - PLAYER.width / 2;
     body.y = row + 1 + 0.001;
@@ -36,7 +36,7 @@ export function createPlayer(world) {
     body.onGround = false;
   }
 
-  /** Teleport for staged scenes. */
+  /** Jump the body to an exact spot, for staged frames. */
   function teleport(x, y) {
     body.x = x;
     body.y = y;
@@ -46,8 +46,8 @@ export function createPlayer(world) {
   }
 
   /**
-   * Advance one step. `gravity` is +1 down or -1 up; controls carry held move/up/down/jump.
-   * Returns what the step touched: magma, a fall out of the world, or a landing.
+   * One physics step under `gravity` (+1 down, -1 up) with the given held controls. Returns what
+   * the step touched: magma, leaving the world, and whether it landed.
    */
   function update(dt, gravity, controls) {
     const { width: bw, height: bh } = PLAYER;
@@ -76,7 +76,7 @@ export function createPlayer(world) {
     const hit = moveY(world, body, body.vy * dt, gravity, bw, bh);
     body.onGround = hit.grounded;
 
-    // A block that fell onto the runner: pop out the way gravity is not pushing.
+    // A loose block that fell onto the runner: nudge out of it against gravity.
     if (boxBlocked(world, body.x, body.y, bw, bh)) {
       for (let i = 0; i < 3 && boxBlocked(world, body.x, body.y, bw, bh); i += 1) body.y -= gravity * 0.5;
     }
@@ -98,18 +98,18 @@ export function createPlayer(world) {
     return { x: body.x + PLAYER.width / 2, y: body.y + PLAYER.height / 2 };
   }
 
-  /** Whether a cell is within reach of the runner's middle. */
+  /** Whether a cell lies within mining reach of the runner's middle. */
   function reaches(cx, cy) {
     const c = center();
     return Math.hypot(cx + 0.5 - c.x, cy + 0.5 - c.y) <= PLAYER.reach;
   }
 
-  /** Whether a cell overlaps the runner's box (never build inside yourself). */
+  /** Whether a cell overlaps the runner's body (you cannot build inside yourself). */
   function overlaps(cx, cy) {
     return cx + 1 > body.x && cx < body.x + PLAYER.width && cy + 1 > body.y && cy < body.y + PLAYER.height;
   }
 
-  /** Whether any hammered cell of the body is a flip gate. */
+  /** The first flip-gate cell the body touches, if any. */
   function gateAt() {
     const x0 = Math.floor(body.x);
     const x1 = Math.floor(body.x + PLAYER.width - 1e-4);

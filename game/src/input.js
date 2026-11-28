@@ -1,6 +1,6 @@
-// Keyboard and mouse. Held keys walk, climb and jump; the mouse aims at a cell; left click digs,
-// right click places; 1 to 4 pick a block; F turns gravity over. One-shot presses (start, pause,
-// restart, flip) are queued as bit flags and taken once by the loop.
+// Input plumbing. Held keys are polled every frame (walk, climb, jump); the pointer tracks a canvas
+// cell; left/right click dig and place; digits pick a hotbar block. One-shot key presses (start,
+// pause, flip, restart) are queued as bit flags and consumed once per frame by the loop.
 
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;

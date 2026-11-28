@@ -1,6 +1,6 @@
-// The rules of a run: the two-tier world and the runner, the gravity resource, the gems of both
-// tiers, lives and respawns, the clock and the score. One step advances the twist's falling blocks,
-// the body and whatever the mouse asked to dig or build.
+// The run's rules. Owns the world and the runner, the flip-charge economy, the gem counters of both
+// tiers, lives and respawns, the clock and the score. One step settles loose blocks, advances the
+// runner, applies a queued flip, and handles whatever the pointer asked to mine or build.
 
 import {
   AIR,
@@ -17,7 +17,6 @@ import {
   LIVES,
   PLAYER,
   START_CARRIED,
-  STEP,
   TILE,
   VIEW,
 } from './config.js';
@@ -118,7 +117,7 @@ export function createGame(random) {
     return { x: Math.floor((px + camera.x) / TILE), y: Math.floor((py + camera.y) / TILE) };
   }
 
-  /** Show the twist before a run starts: the runner hangs on the island's underside, looking up. */
+  /** Title pose: the runner stands on the island's underside so the twist is visible at once. */
   function poseTitle() {
     run.mode = MODE_TITLE;
     run.gravity = -1;
@@ -168,7 +167,7 @@ export function createGame(random) {
     else snapCamera();
   }
 
-  /** Spend a flip charge (or a gate's free flip) and turn gravity over. */
+  /** Turn gravity over, spending a flip charge unless a gate supplies the flip for free. */
   function flip(free = false) {
     if (run.mode !== MODE_PLAY || run.cooldown > 0) return false;
     if (!free) {
@@ -246,6 +245,11 @@ export function createGame(random) {
     return world.state.gems.find((gem) => gem.x === cx && gem.y === cy && !gem.taken) ?? null;
   }
 
+  function diggable(id) {
+    const block = BLOCKS[id];
+    return id !== AIR && block.solid && id !== 8 && id !== 7;
+  }
+
   function digAt(cx, cy) {
     if (run.mode !== MODE_PLAY || !player.reaches(cx, cy)) return false;
     const id = world.get(cx, cy);
@@ -265,11 +269,6 @@ export function createGame(random) {
     return true;
   }
 
-  function diggable(id) {
-    const block = BLOCKS[id];
-    return id !== AIR && block.solid && id !== 8 && id !== 7;
-  }
-
   function placeAt(cx, cy) {
     if (run.mode !== MODE_PLAY) return false;
     const id = HOTBAR[run.slot];
@@ -282,7 +281,7 @@ export function createGame(random) {
     return true;
   }
 
-  /** One step of play. `controls.flip` is a one-shot press this frame. */
+  /** One fixed step. `controls.flip` is a one-shot press for this step. */
   function step(dt, controls) {
     run.flash = Math.max(0, run.flash - dt * 2);
     camera.shake = Math.max(0, camera.shake - dt * 2.6);
