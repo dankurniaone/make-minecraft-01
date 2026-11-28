@@ -1,0 +1,19 @@
+{
+  "screenshots": [
+    {
+      "file": "screenshots/01-title.jpg",
+      "scene": "?shot=start&seed=20261128",
+      "caption": "Title screen: Fallsky Quarry, the runner hanging beneath the upside-down sky island."
+    },
+    {
+      "file": "screenshots/02-digging.jpg",
+      "scene": "?shot=play&seed=20261128",
+      "caption": "Digging on the ground tier: an open quarry cut, ladder, aim cursor on a block, and ember gems glowing in the basalt."
+    },
+    {
+      "file": "screenshots/03-gravity-flip.jpg",
+      "scene": "?shot=flip&seed=20261128",
+      "caption": "Gravity flipped: the runner stands on the island underside near an aether gem, with the HUD showing FALLING UP and the flip pips."
+    }
+  ]
+}
