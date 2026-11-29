@@ -8,6 +8,7 @@ import {
   GEMS_DEEP,
   GEMS_SKY,
   HOTBAR,
+  LADDER,
   LIVES,
   PLAYER,
   THEME,
@@ -110,27 +111,32 @@ export function drawHud(g, game) {
   gravityArrow(g, VIEW.width - 42, 56, 40, up, up ? THEME.accent : THEME.gold);
   label(g, up ? 'sky island' : 'quarry floor', VIEW.width - 298, 88, 11, '#93a2bd', 'left', 'normal');
 
-  // Flip charges as pips, plus a ring filling toward the next one.
+  // Flip charges as three pips; the ring around the next empty pip fills as it recharges.
   label(g, 'FLIP', VIEW.width - 298, 112, 11, '#93a2bd');
   for (let i = 0; i < FLIP.max; i += 1) {
-    const x = VIEW.width - 258 + i * 26;
+    const x = VIEW.width - 262 + i * 24;
     const ready = i < run.charges;
     g.beginPath();
-    g.arc(x, 107, 8, 0, Math.PI * 2);
+    g.arc(x, 107, 7.5, 0, Math.PI * 2);
     g.fillStyle = ready ? '#9ef0ff' : 'rgba(255,255,255,0.12)';
     g.fill();
     if (ready) {
       g.strokeStyle = 'rgba(116,232,255,0.9)';
       g.lineWidth = 2;
       g.stroke();
+      g.fillStyle = 'rgba(10,20,34,0.85)';
+      g.beginPath();
+      g.arc(x, 107, 2.2, 0, Math.PI * 2);
+      g.fill();
     }
   }
   if (run.charges < FLIP.max) {
     const ratio = Math.min(1, run.chargeClock / FLIP.regen);
+    const x = VIEW.width - 262 + run.charges * 24;
     g.strokeStyle = THEME.accent;
     g.lineWidth = 2.5;
     g.beginPath();
-    g.arc(VIEW.width - 258 + run.charges * 26, 107, 11, -Math.PI / 2, -Math.PI / 2 + ratio * Math.PI * 2);
+    g.arc(x, 107, 10.5, -Math.PI / 2, -Math.PI / 2 + ratio * Math.PI * 2);
     g.stroke();
   }
   label(g, 'F / SHIFT', VIEW.width - 42, 112, 10, '#6f7f9c', 'right', 'normal');
@@ -160,7 +166,7 @@ export function drawHud(g, game) {
     const active = i === run.slot;
     panel(g, x, startY, slotW, slotW, active ? '#ffffff' : 'rgba(255,255,255,0.16)');
     const block = BLOCKS[id];
-    if (id === 9) {
+    if (id === LADDER) {
       g.strokeStyle = block.color;
       g.lineWidth = 3;
       g.beginPath();

@@ -2,7 +2,7 @@
 // ladders either way, and always accelerates toward the current gravity. Each step reports hazards
 // and landings upward so the rules layer can react.
 
-import { MAGMA, PLAYER } from './config.js';
+import { GATE, MAGMA, PLAYER } from './config.js';
 import { boxBlocked, moveX, moveY } from './physics.js';
 
 export function createPlayer(world) {
@@ -116,7 +116,7 @@ export function createPlayer(world) {
     const y0 = Math.floor(body.y);
     const y1 = Math.floor(body.y + PLAYER.height - 1e-4);
     for (let cy = y0; cy <= y1; cy += 1) {
-      for (let cx = x0; cx <= x1; cx += 1) if (world.get(cx, cy) === 10) return { x: cx, y: cy };
+      for (let cx = x0; cx <= x1; cx += 1) if (world.get(cx, cy) === GATE) return { x: cx, y: cy };
     }
     return null;
   }

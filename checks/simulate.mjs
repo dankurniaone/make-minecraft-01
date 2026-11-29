@@ -1,8 +1,8 @@
 // Headless harness: drives the real rules with no renderer, to prove dig, place, flip, gem
-// collection and losing a life work. Run: node checks/simulate.mjs
+// collection, losing a life and charge regen work. Run: node checks/simulate.mjs
 import { createGame, MODE_PLAY, MODE_LOST } from '../game/src/game.js';
 import { createRandom } from '../game/src/random.js';
-import { AIR, AETHER, EMBER, HOTBAR, LOAM, PLAYER, STEP } from '../game/src/config.js';
+import { AIR, AETHER, EMBER, HOTBAR, LOAM, PLAYER, STEP, TURF } from '../game/src/config.js';
 
 const game = createGame(createRandom(20261128));
 const { run, player, world } = game;
@@ -19,12 +19,12 @@ const check = (name, ok, detail = '') => {
 for (let i = 0; i < 30; i += 1) game.step(STEP, neutral());
 check('player spawns grounded', player.body.onGround, `y=${player.body.y.toFixed(2)}`);
 
-// Dig the cell directly below the feet, if within reach.
+// Dig the cell directly below the feet.
 const bx = Math.floor(player.body.x + PLAYER.width / 2);
 const by = Math.floor(player.body.y + PLAYER.height + 0.2);
 const beforeDig = run.dug;
 const blockBefore = world.get(bx, by);
-const drop = blockBefore === 1 ? 2 : blockBefore;
+const drop = blockBefore === TURF ? LOAM : blockBefore;
 const carriedBeforeDig = run.carried[drop] ?? 0;
 const dug = game.digAt(bx, by);
 check('dig removes a nearby block', dug && run.dug === beforeDig + 1, `cell ${bx},${by} -> ${world.get(bx, by)}`);

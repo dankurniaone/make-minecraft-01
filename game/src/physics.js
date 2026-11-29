@@ -1,4 +1,4 @@
-// Collision against the block grid, written so that both gravity directions share one code path.
+// Collision against the block grid, written so both gravity directions share one code path.
 // `gravity` is +1 when down is toward larger y and -1 when down is toward smaller y; landings and
 // head bumps are the same resolution mirrored by that sign.
 

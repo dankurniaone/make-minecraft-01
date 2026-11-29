@@ -1,17 +1,20 @@
-// Fallsky Quarry's tuning table. Lengths are in tiles, times in seconds. Everything the world,
-// the runner, the renderer and the HUD need to agree on lives in this one file.
+// Fallsky Quarry's tuning table. Lengths are in tiles, times in seconds. The world, the runner,
+// the renderer and the HUD all read their numbers from this one file.
 
 /** Fixed simulation step, in seconds. */
 export const STEP = 1 / 60;
-/** The internal drawing resolution; the canvas is scaled into the window. */
+/** Internal drawing resolution; the canvas is scaled into the window. */
 export const VIEW = { width: 1280, height: 720 };
 /** Pixels per tile. */
 export const TILE = 24;
 
-/** The two-tier world: a ground crust low down, an upside-down sky island high up. */
-export const WORLD = { width: 104, height: 60, surface: 45, skyBottom: 30, skyTop: 9, margin: 4 };
+/**
+ * The two-tier world: an upside-down sky island high up (rows 6–16) and a warm ground crust whose
+ * surface sits near row 44 and whose bedrock floor is row 70. The margin is open sky on both sides.
+ */
+export const WORLD = { width: 96, height: 72, surface: 44, skyTop: 6, skyBottom: 15, margin: 4 };
 
-/** Six ember gems in the crust, four rarer aether gems in the sky island. */
+/** Six buried ember gems in the crust, four rare aether gems in the island's underside. */
 export const GEMS_DEEP = 6;
 export const GEMS_SKY = 4;
 export const GEMS_TOTAL = GEMS_DEEP + GEMS_SKY;
@@ -20,8 +23,8 @@ export const GEMS_TOTAL = GEMS_DEEP + GEMS_SKY;
 export const LIVES = 3;
 export const INVULN = 1.5;
 
-/** Gravity flips are a resource: start with three, hold up to four, one returns every 6.5 s. */
-export const FLIP = { charges: 3, max: 4, regen: 6.5, cooldown: 0.35 };
+/** Gravity flips are a resource: carry three, one returns every 6 s, and a press has a short lock. */
+export const FLIP = { charges: 3, max: 3, regen: 6, cooldown: 0.35 };
 
 /** Loose blocks fall one tile toward gravity this often. */
 export const FALL_EVERY = 0.14;
@@ -46,7 +49,7 @@ export const GLOWMOSS = 13;
  * whether it burns, whether it can be climbed, and how strongly it glows.
  */
 export const BLOCKS = [
-  { name: 'Air', color: null, solid: false, loose: false, hazard: false, climb: false, glow: 0 },
+  { name: 'Air', color: null, shade: null, solid: false, loose: false, hazard: false, climb: false, glow: 0 },
   { name: 'Turf', color: '#8f6b3d', shade: '#6f4f2c', solid: true, loose: false, hazard: false, climb: false, glow: 0 },
   { name: 'Loam', color: '#7d5a38', shade: '#5e4128', solid: true, loose: false, hazard: false, climb: false, glow: 0 },
   { name: 'Basalt', color: '#5d6272', shade: '#464a58', solid: true, loose: false, hazard: false, climb: false, glow: 0 },

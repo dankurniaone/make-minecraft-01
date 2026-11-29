@@ -5,6 +5,8 @@
 import {
   AIR,
   AETHER,
+  BASALT,
+  BEDROCK,
   BLOCKS,
   EMBER,
   FALL_EVERY,
@@ -15,6 +17,7 @@ import {
   INVULN,
   LADDER,
   LIVES,
+  MAGMA,
   PLAYER,
   START_CARRIED,
   TILE,
@@ -122,8 +125,8 @@ export function createGame(random) {
     run.mode = MODE_TITLE;
     run.gravity = -1;
     run.charges = 2;
-    const x = 74;
-    const bottom = world.state.skyBottom[x] ?? 30;
+    const x = 72;
+    const bottom = world.state.skyBottom[x] ?? WORLD_FALLBACK_SKY;
     player.hangUnder(x, bottom);
     player.body.vy = 0;
     player.body.onGround = true;
@@ -172,7 +175,7 @@ export function createGame(random) {
     if (run.mode !== MODE_PLAY || run.cooldown > 0) return false;
     if (!free) {
       if (run.charges < 1) {
-        toast('No flip charge — mine to charge one, or find a gate', 2);
+        toast('No flip charge — wait for one to return, or find a gate', 2);
         emit('empty');
         return false;
       }
@@ -223,7 +226,7 @@ export function createGame(random) {
     if (gem.kind === 'deep') run.gemsDeep += 1;
     else run.gemsSky += 1;
     run.carried[LADDER] += 2;
-    run.carried[3] = (run.carried[3] ?? 0) + 2;
+    run.carried[BASALT] += 2;
     const name = gem.kind === 'deep' ? 'Ember gem' : 'Aether gem';
     toast(`${name} — ${run.gemsDeep}/${GEMS_DEEP} deep, ${run.gemsSky}/${GEMS_SKY} sky`, 2.4);
     addParticles(gem.x + 0.5, gem.y + 0.5, gem.kind === 'deep' ? '#ffb347' : '#74e8ff', 26, 4.5, 0);
@@ -246,8 +249,7 @@ export function createGame(random) {
   }
 
   function diggable(id) {
-    const block = BLOCKS[id];
-    return id !== AIR && block.solid && id !== 8 && id !== 7;
+    return id !== AIR && id !== BEDROCK && id !== MAGMA && BLOCKS[id].solid;
   }
 
   function digAt(cx, cy) {
@@ -258,8 +260,7 @@ export function createGame(random) {
     const dug = world.dig(cx, cy);
     if (dug === AIR) return false;
     run.dug += 1;
-    if (id === EMBER) world.set(cx, cy, AIR);
-    if (id === AETHER) world.set(cx, cy, AIR);
+    if (id === EMBER || id === AETHER) world.set(cx, cy, AIR);
     const color = BLOCKS[id].color ?? '#c8a86a';
     addParticles(cx + 0.5, cy + 0.5, color, 9, 3, 1);
     emit('dig');
@@ -377,3 +378,6 @@ export function createGame(random) {
     toast,
   };
 }
+
+/** Fallback underside row if a column somehow has no sky data. */
+const WORLD_FALLBACK_SKY = 15;

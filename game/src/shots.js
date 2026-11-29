@@ -43,7 +43,6 @@ export function stageShot(name, game) {
 
   if (name === 'start') {
     game.reset(MODE_TITLE);
-    game.snapCamera(4);
     return { best: 0, mouse };
   }
 

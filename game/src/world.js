@@ -1,4 +1,4 @@
-// The world itself: a warm ground crust hanging over the void, and an upside-down island above it
+// The world itself: a warm ground crust hanging over the void, and an upside-down sky island above it
 // whose underside is a second walkable floor. Builds from a seed, reads and writes cells, digs and
 // places, tracks the ten gems and two flip gates, and settles loose blocks toward gravity.
 
@@ -84,17 +84,18 @@ export function createWorld(random) {
     state.gates.length = 0;
     state.fellClock = 0;
 
-    // ---- ground crust ----
-    const groundWave = ridge(2.4, 0.09);
-    const underWave = ridge(1.8, 0.17);
+    // ---- ground crust: surface near row 44, bedrock floor at row 70 ----
+    const groundWave = ridge(2.2, 0.095);
+    const underWave = ridge(1.7, 0.17);
     const left = WORLD.margin;
     const right = w - WORLD.margin - 1;
+    const bedrockRow = 70;
     for (let x = 0; x < w; x += 1) {
       const inGround = x >= left && x <= right;
       const edge = Math.min(x - left, right - x);
       const taper = Math.max(0.24, Math.min(1, edge / 7));
       const surface = Math.round(WORLD.surface + (inGround ? groundWave[x] : 2.5));
-      const bottom = Math.round(surface + (h - 4 - surface) * taper + (inGround ? underWave[x] * taper : 0));
+      const bottom = Math.min(bedrockRow, Math.round(surface + (bedrockRow - surface) * taper + (inGround ? underWave[x] * taper : 0)));
       state.surface[x] = surface;
       if (!inGround) continue;
       for (let y = surface; y <= bottom; y += 1) {
@@ -102,25 +103,25 @@ export function createWorld(random) {
         let id = BASALT;
         if (depth === 0) id = TURF;
         else if (depth < 4) id = LOAM;
-        if (y >= h - 1) id = BEDROCK;
+        if (y >= bedrockRow) id = BEDROCK;
         set(x, y, id);
       }
     }
 
     // ---- caves, grit pockets, and magma pools deep in the crust ----
     for (let cave = 0; cave < 6; cave += 1) {
-      const cx = left + 8 + (random() * (right - left - 16));
+      const cx = left + 8 + random() * (right - left - 16);
       const cy = WORLD.surface + 6 + random() * 5;
       blob(cx, cy, 2.4 + random() * 2, 1.2 + random() * 1.1, AIR, [BASALT, LOAM]);
     }
     for (let pocket = 0; pocket < 9; pocket += 1) {
       const cx = left + 4 + random() * (right - left - 8);
-      const cy = WORLD.surface + 2 + random() * 10;
+      const cy = WORLD.surface + 2 + random() * 11;
       blob(cx, cy, 1.5 + random() * 1.5, 1 + random() * 1.2, GRIT, [BASALT, LOAM]);
     }
-    for (let pool = 0; pool < 3; pool += 1) {
+    for (let pool = 0; pool < 4; pool += 1) {
       const cx = left + 12 + random() * (right - left - 24);
-      const cy = h - 8 - random() * 2;
+      const cy = 62 + random() * 4;
       blob(cx, cy, 2.8, 1.3, MAGMA, [BASALT]);
       blob(cx, cy - 1.8, 2.2, 0.8, AIR, [BASALT]);
     }
@@ -130,24 +131,24 @@ export function createWorld(random) {
       const span = (right - left - 16) / GEMS_DEEP;
       const x = Math.round(left + 8 + span * (gem + 0.5) + (random() - 0.5) * 5);
       let gy = Math.round(state.surface[x] + 7 + random() * 7);
-      gy = Math.max(state.surface[x] + 4, Math.min(h - 4, gy));
-      for (let tries = 0; tries < 10 && gy < h - 3 && ![BASALT, LOAM, BEDROCK].includes(get(x, gy)); tries += 1) gy += 1;
-      gy = Math.min(gy, h - 3);
+      gy = Math.max(state.surface[x] + 4, Math.min(64, gy));
+      for (let tries = 0; tries < 10 && gy < 67 && ![BASALT, LOAM, BEDROCK].includes(get(x, gy)); tries += 1) gy += 1;
+      gy = Math.min(gy, 66);
       set(x, gy, EMBER);
       state.gems.push({ x, y: gy, kind: 'deep', taken: false });
     }
 
-    // ---- the upside-down sky island ----
-    const skyWave = ridge(1.6, 0.12);
-    const skyUnder = ridge(1.5, 0.21);
-    const skyLeft = 13;
-    const skyRight = w - 14;
+    // ---- the upside-down sky island: rows about 6–16 ----
+    const skyWave = ridge(1.2, 0.13);
+    const skyUnder = ridge(1.0, 0.22);
+    const skyLeft = 12;
+    const skyRight = w - 13;
     for (let x = 0; x < w; x += 1) {
       const inSky = x >= skyLeft && x <= skyRight;
       const edge = Math.min(x - skyLeft, skyRight - x);
       const taper = Math.max(0.3, Math.min(1, edge / 9));
-      const top = Math.round(WORLD.skyTop + skyWave[x] - (1 - taper) * 2.2);
-      const bottom = Math.round(WORLD.skyBottom + skyUnder[x] * taper - (1 - taper) * 5);
+      const top = Math.round(WORLD.skyTop + skyWave[x] - (1 - taper) * 1.8);
+      const bottom = Math.round(WORLD.skyBottom + skyUnder[x] * taper - (1 - taper) * 4);
       state.skyTop[x] = top;
       state.skyBottom[x] = bottom;
       if (!inSky) continue;
